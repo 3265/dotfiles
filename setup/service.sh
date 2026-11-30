@@ -5,7 +5,7 @@ set -e
 #  system services
 ########################
 
-sudo cp "/home/mike/dotfiles/setup/systemd/system/nvidia-power-limit.service" /etc/systemd/system/
+sudo cp ~/dotfiles/services/system/nvidia-power-limit.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now nvidia-power-limit.service
 
@@ -14,10 +14,10 @@ sudo systemctl enable --now nvidia-power-limit.service
 ########################
 
 mkdir -p ~/.config/systemd/user/
-ln -s -f ~/dotfiles/setup/systemd/user/fusuma.service ~/.config/systemd/user/fusuma.service
-ln -s -f ~/dotfiles/setup/systemd/user/index.service ~/.config/systemd/user/index.service
-ln -s -f ~/dotfiles/setup/systemd/user/dashboard.service ~/.config/systemd/user/dashboard.service
-ln -s -f ~/dotfiles/setup/systemd/user/explorer.service ~/.config/systemd/user/explorer.service
+ln -s -f ~/dotfiles/services/user/fusuma.service ~/.config/systemd/user/fusuma.service
+ln -s -f ~/dotfiles/services/user/index.service ~/.config/systemd/user/index.service
+ln -s -f ~/dotfiles/services/user/dashboard.service ~/.config/systemd/user/dashboard.service
+ln -s -f ~/dotfiles/services/user/explorer.service ~/.config/systemd/user/explorer.service
 
 systemctl --user daemon-reload
 systemctl --user enable --now fusuma.service
