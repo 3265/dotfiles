@@ -472,6 +472,8 @@ a{{color:#6cf}}
 .file-link{{color:#eee;text-decoration:none}}
 .file-link small{{text-decoration:none}}
 .md-link{{color:#9cdb8f}}
+.md-marker{{color:#777;font-family:monospace}}
+.preview-box{{display:block;border:1px solid #444;border-radius:4px;background:#1a1a1a;padding:4px 8px}}
 a.dir-link{{color:#6cf;font-weight:bold;text-decoration:none}}
 .unopenable{{color:#666}}
 mark{{background:#e8b339;color:#111;padding:0 2px;border-radius:2px}}
@@ -1044,10 +1046,18 @@ def is_probably_binary(path):
         return True
 
 
-def extract_h1(path):
-    """First "# heading" line's text, if the file has one within its first
-    20 lines - filenames here (msg_003_..., etc.) are often cryptic, while
-    the doc's own H1 says what it's actually about."""
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
+
+
+def extract_heading(path, limit=80):
+    """(marker, text) for the doc's title within its first 20 lines -
+    filenames here (msg_003_..., etc.) are often cryptic, while the doc's
+    own heading says what it's actually about. Prefers the first H1; falls
+    back to the first heading of any level, returning its "##"... marker so
+    the listing can show it isn't the H1. Lines inside ``` fences are
+    skipped so a shell "# comment" in a code block isn't taken for one."""
+    first_any = None
+    in_fence = False
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             for _ in range(20):
@@ -1055,16 +1065,29 @@ def extract_h1(path):
                 if not line:
                     break
                 line = line.strip()
-                if line.startswith("# "):
-                    return line[2:].strip()
+                if line.startswith("```") or line.startswith("~~~"):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                m = HEADING_RE.match(line)
+                if not m:
+                    continue
+                marker, text = m.group(1), m.group(2).strip()
+                if len(text) > limit:
+                    text = text[:limit].rstrip() + "…"
+                if marker == "#":
+                    return marker, text
+                if first_any is None:
+                    first_any = (marker, text)
     except OSError:
         pass
-    return None
+    return first_any
 
 
 def extract_py_summary(path, limit=100):
     """First line of the module docstring, truncated - same idea as
-    extract_h1() but for .py files, whose filenames are just as terse."""
+    extract_heading() but for .py files, whose filenames are just as terse."""
     try:
         if os.path.getsize(path) > MAX_COUNT_BYTES:
             return None
@@ -1118,6 +1141,26 @@ def render_python_toc(items, cb_id="cb1"):
 
 
 ROOT_TABS = [("/", "roots"), ("/audit", "audit")]
+
+
+def render_crumbs(root_name, rel):
+    """'📁 <root>/<dir>/.../<last>' heading contents: the emoji links to the
+    explorer root, the root name and every intermediate directory link to
+    their listing, and the last segment (the file being viewed, or the
+    directory being listed) is plain text since that's the current page."""
+    parts = [p for p in rel.split("/") if p]
+    out = ['<a href="/" style="text-decoration:none">\U0001F4C1</a> ']
+    if parts:
+        out.append(f'<a href="/browse/{root_name}/">{html.escape(root_name)}</a>')
+    else:
+        out.append(html.escape(root_name))
+    for i, part in enumerate(parts):
+        if i == len(parts) - 1:
+            out.append(f'/{html.escape(part)}')
+        else:
+            href = f"/browse/{root_name}/" + urllib.parse.quote("/".join(parts[:i + 1]))
+            out.append(f'/<a href="{href}">{html.escape(part)}</a>')
+    return "".join(out)
 
 
 def render_root_nav(active):
@@ -1228,17 +1271,17 @@ def render_listing(root_name, rel, op_error=None):
         if name.lower().endswith(".md"):
             file_count += 1
             lines = fmt_count(count_lines(full))
-            h1 = extract_h1(full)
-            label = (f'{html.escape(h1)}'
+            heading = extract_heading(full)
+            label = (f'<span class="preview-box"><span class="md-marker">{heading[0]}</span> {html.escape(heading[1])}</span>'
                      f'<small style="color:#888;display:block;margin-top:4px">{html.escape(name)}</small>'
-                     if h1 else html.escape(name))
+                     if heading else html.escape(name))
             rows.append(f'<tr><td><a class="file-link md-link" href="/view/{root_name}/{quoted}">{label}</a></td><td>md</td>'
                         f'<td>{lines}</td>{mtime_td}{delete_td}</tr>')
         elif name.lower().endswith(".py"):
             file_count += 1
             lines = fmt_count(count_lines(full))
             summary = extract_py_summary(full)
-            label = (f'{html.escape(summary)}'
+            label = (f'<span class="preview-box"><span class="md-marker">&quot;&quot;&quot;</span>{html.escape(summary)}</span>'
                      f'<small style="color:#888;display:block;margin-top:4px">{html.escape(name)}</small>'
                      if summary else html.escape(name))
             rows.append(f'<tr><td><a class="file-link" href="/view/{root_name}/{quoted}">{label}</a></td><td>text</td>'
@@ -1274,7 +1317,7 @@ def render_listing(root_name, rel, op_error=None):
             rows.append(f'<tr><td><span class="unopenable">{html.escape(name)}</span></td><td>{html.escape(bin_type)}</td>'
                         f'<td>{human_size(file_size(full))}</td>{mtime_td}{delete_td}</tr>')
 
-    heading = f'<h1 class="page-title"><a href="/" style="text-decoration:none">&#x1F4C1;</a> {root_name}/{html.escape(rel)}</h1>'
+    heading = f'<h1 class="page-title">{render_crumbs(root_name, rel)}/</h1>'
     parent = os.path.dirname(rel.rstrip("/")) if rel else None
     back_href = f"/browse/{root_name}/{urllib.parse.quote(parent)}" if rel else "/"
     summary = f'<p class="file-stats">{file_count} files, {dir_count} folders here</p>'
@@ -1536,7 +1579,10 @@ def render_view(root_name, rel):
         info = f"{{.{lang} .numberLines}}" if ext == ".py" and lang else lang
         wrapped = f"{fence}{info}\n{raw}\n{fence}\n"
         out = subprocess.run(
-            [PANDOC, "-f", "gfm", "-t", "html", "-s", "--highlight-style", "breezedark", title_meta],
+            # +attributes: plain gfm doesn't parse the {.python .numberLines}
+            # fence info used for .py, and silently emits an unhighlighted
+            # <pre class="{.python"> block instead.
+            [PANDOC, "-f", "gfm+attributes", "-t", "html", "-s", "--highlight-style", "breezedark", title_meta],
             input=wrapped, capture_output=True, text=True,
         )
 
@@ -1552,10 +1598,15 @@ def render_view(root_name, rel):
             content = re.sub(r"(<table>.*?</table>)", r'<div class="doc-table-wrap">\1</div>',
                               content, flags=re.DOTALL)
 
-    # Make the leading folder emoji in the title a link back to the
-    # explorer root, same as the other list/audit/export page headings.
-    content = re.sub(r'(<h1 class="title">)(\U0001F4C1)',
-                      r'\1<a href="/" style="text-decoration:none">\2</a>', content, count=1)
+    # Replace pandoc's title (just the basename) with the full
+    # <root>/<dir>/.../<file> path as breadcrumbs - a bare filename like
+    # README.md says nothing about where it lives. The folder emoji links
+    # back to the explorer root, same as the other page headings, and each
+    # directory segment links to its listing.
+    crumbs = render_crumbs(root_name, rel)
+    content = re.sub(r'(<h1 class="title">).*?(</h1>)',
+                     lambda m: m.group(1) + crumbs + m.group(2),
+                     content, count=1, flags=re.DOTALL)
 
     parent = os.path.dirname(rel)
     quoted = urllib.parse.quote(rel)
