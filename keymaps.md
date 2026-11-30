@@ -190,6 +190,8 @@ This is a quick reference extracted from the current dotfiles.
 ### Editor
 
 - `Ctrl-f`: buffer search (`buffer_search::Deploy`)
+- `Ctrl-s`: save (`workspace::Save`)
+- `Ctrl-Shift-o`: jump to a symbol/heading in the current file (`outline::Toggle`, default)
 - `Ctrl-c`: copy (`editor::Copy`)
 - `Ctrl-;` / `Ctrl-:`: unbound (disabled)
 
