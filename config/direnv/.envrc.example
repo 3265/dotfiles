@@ -1,0 +1,18 @@
+# direnv template. Copy into a project and allow it:
+#   cp ~/dotfiles/config/direnv/.envrc.example .envrc && direnv allow
+# .envrc itself is per-machine and may hold secrets - keep it out of git.
+# Re-run `direnv allow` after every edit.
+
+# direnv only loads the nearest .envrc, so pull in the parent's first
+# (e.g. a GH_TOKEN set higher up); anything below can override it.
+# Note: the parent file is sourced without its own `direnv allow` check.
+source_up_if_exists
+
+# gh: use a non-default account in this tree (overrides `gh auth switch`)
+# export GH_TOKEN=$(gh auth token --user <account>)
+
+# Hugging Face: left commented out on purpose - an empty HF_TOKEN= still
+# counts as set and can shadow the token saved by `hf auth login`.
+# export HF_TOKEN=
+
+# Variables need `export`, or they never reach the shell.
