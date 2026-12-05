@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import re
 import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -28,8 +29,20 @@ def host_ip():
     return out.split()[0] if out.split() else "127.0.0.1"
 
 
-def render():
-    ip = host_ip()
+# Hostname as the browser reached us (LAN IP, Tailscale IP/MagicDNS name,
+# localhost...), so generated links to sibling ports keep working from
+# wherever the page was opened - a fixed `hostname -I` LAN IP is dead from
+# outside the LAN. Restricted to hostname/IP characters since it's
+# client-supplied and goes straight into hrefs.
+HOST_RE = re.compile(r"^(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::\d+)?$")
+
+
+def request_host(handler):
+    m = HOST_RE.match(handler.headers.get("Host", "").strip())
+    return m.group(1) if m else host_ip()
+
+
+def render(ip):
     rows = "".join(
         f'<tr><td><a href="http://{ip}:{port}/" target="_blank" rel="noopener">{name}</a></td>'
         f'<td>{port}</td><td>{desc}</td></tr>'
@@ -40,7 +53,7 @@ def render():
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        body = render().encode()
+        body = render(request_host(self)).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

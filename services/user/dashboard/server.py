@@ -27,6 +27,19 @@ def host_ip():
     return out.split()[0] if out.split() else "127.0.0.1"
 
 
+# Hostname as the browser reached us (LAN IP, Tailscale IP/MagicDNS name,
+# localhost...), so generated links to sibling ports keep working from
+# wherever the page was opened - a fixed `hostname -I` LAN IP is dead from
+# outside the LAN. Restricted to hostname/IP characters since it's
+# client-supplied and goes straight into hrefs.
+HOST_RE = re.compile(r"^(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::\d+)?$")
+
+
+def request_host(handler):
+    m = HOST_RE.match(handler.headers.get("Host", "").strip())
+    return m.group(1) if m else host_ip()
+
+
 def process_cwd(pid):
     try:
         return os.readlink(f"/proc/{pid}/cwd")
@@ -491,13 +504,13 @@ def render_disk():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/services"):
-            body = render_services(listening_services(), host_ip()).encode()
+            body = render_services(listening_services(), request_host(self)).encode()
         elif self.path.startswith("/stats"):
             body = render_stats().encode()
         elif self.path.startswith("/disk"):
             body = render_disk().encode()
         else:
-            body = render_ttyd(host_ip()).encode()
+            body = render_ttyd(request_host(self)).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
