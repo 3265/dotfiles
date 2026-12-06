@@ -190,6 +190,12 @@ function exportDownload(url,formId,filename,extraQuery){
   a.click();
   a.remove();
 }
+function copyPath(btn){
+  copyToClipboard(btn.dataset.path);
+  var orig=btn.textContent;
+  btn.textContent='copied!';
+  setTimeout(function(){btn.textContent=orig;closeAllRowMenus();},800);
+}
 function toggleRowMenu(btn,e){
   e.stopPropagation();
   var menu=btn.nextElementSibling;
@@ -513,7 +519,7 @@ video.thumb{{max-height:40px;max-width:120px;cursor:zoom-in;vertical-align:middl
 audio.audio-player{{width:100%;min-width:180px;max-width:400px;height:36px;display:block}}
 button.copy,a.copy,button.submit{{box-sizing:border-box;vertical-align:middle;line-height:20px;background:#333;color:#eee;border:1px solid #555;border-radius:4px;padding:4px 10px;font-family:monospace;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block}}
 button.submit:disabled{{opacity:.4;cursor:not-allowed}}
-button.kill{{background:#333;color:#f66;border:1px solid #555;border-radius:4px;padding:4px 10px;font-family:monospace;cursor:pointer}}
+button.kill{{background:#333;color:#f66;border:1px solid #555;border-radius:4px;padding:4px 10px;font-family:monospace;font-size:16px;line-height:20px;cursor:pointer}}
 .row-menu-wrap{{position:relative;display:inline-block}}
 .row-menu-btn{{background:none;border:none;color:#888;cursor:pointer;font-size:18px;line-height:1;padding:2px 8px}}
 .row-menu-btn:hover{{color:#eee}}
@@ -1261,7 +1267,10 @@ def render_listing(root_name, rel, op_error=None):
         mtime_td = (f'<td><span class="mtime" data-full="{mtime_iso}" '
                     f'onclick="showFullTime(this,event)">{mtime_disp}</span></td>')
         rename_btn = (f'<button type="button" class="copy" '
-                      f'onclick="showRenameModal(\'{root_name}\',\'{quoted}\',\'{html.escape(name, quote=True)}\')">&#x270F; rename</button>')
+                      f'onclick="showRenameModal(\'{root_name}\',\'{quoted}\',\'{html.escape(name, quote=True)}\')">&#x270F;&#xFE0F; rename</button>')
+        # Absolute filesystem path, for pasting into a terminal or an AI chat.
+        rename_btn = (f'<button type="button" class="copy" data-path="{html.escape(full, quote=True)}" '
+                      f'onclick="copyPath(this);event.stopPropagation()">&#x1F4CB; copy path</button>' + rename_btn)
         if os.path.isdir(full):
             dir_count += 1
             sub_count = count_files(full)
