@@ -19,6 +19,9 @@ MAX_UPLOAD_BYTES = 1024 ** 3  # 1GB
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp"}
 VIDEO_EXTS = {".mp4", ".webm", ".mov", ".m4v"}
+AUDIO_EXTS = {".wav", ".mp3", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".aac"}
+# Python maps .wav to audio/x-wav; Safari is happier with the standard type
+mimetypes.add_type("audio/wav", ".wav")
 
 # Extension -> pandoc/skylighting language name, for viewing non-.md text
 # files with the same syntax highlighting as code blocks inside a .md file.
@@ -467,6 +470,9 @@ td,th{{padding:8px 10px;border-bottom:1px solid #333;text-align:left;word-break:
 #listing-table th{{cursor:pointer;white-space:nowrap}}
 #listing-table th:last-child,#listing-table td:last-child{{width:1%;white-space:nowrap;cursor:default}}
 #listing-table td{{padding-bottom:12px}}
+#audit-table td.a-time,#audit-table td.a-action,#audit-table td.a-root{{white-space:nowrap;width:1%}}
+#audit-table td.a-action{{color:#e8b339}}
+@media (max-width:600px){{#audit-table tr:first-child{{display:none}}#audit-table tr{{display:block;border-bottom:1px solid #333;padding:8px 0}}#audit-table td{{display:inline;border:0;padding:0 8px 0 0;width:auto}}#audit-table td.a-time{{color:#888;font-size:13px}}#audit-table td.a-path{{display:block;padding-top:4px}}}}
 .sort-arrow{{color:#6cf}}
 a{{color:#6cf}}
 .file-link{{color:#eee;text-decoration:none}}
@@ -504,6 +510,7 @@ border:1px solid #444;border-radius:4px;max-height:200px;overflow-y:auto;z-index
 .doc img{{cursor:zoom-in}}
 img.thumb{{max-height:40px;max-width:120px;cursor:zoom-in;vertical-align:middle;display:block}}
 video.thumb{{max-height:40px;max-width:120px;cursor:zoom-in;vertical-align:middle;display:block}}
+audio.audio-player{{width:100%;min-width:180px;max-width:400px;height:36px;display:block}}
 button.copy,a.copy,button.submit{{box-sizing:border-box;vertical-align:middle;line-height:20px;background:#333;color:#eee;border:1px solid #555;border-radius:4px;padding:4px 10px;font-family:monospace;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block}}
 button.submit:disabled{{opacity:.4;cursor:not-allowed}}
 button.kill{{background:#333;color:#f66;border:1px solid #555;border-radius:4px;padding:4px 10px;font-family:monospace;cursor:pointer}}
@@ -1173,11 +1180,14 @@ def render_root_nav(active):
 
 def render_audit():
     rows = "".join(
-        f'<tr><td>{html.escape(e.get("time", "-"))}</td><td>{html.escape(e.get("action", "-"))}</td>'
-        f'<td>{html.escape(e.get("root", "-"))}</td><td>{html.escape(e.get("path", "-"))}</td></tr>'
+        f'<tr><td class="a-time">{html.escape(e.get("time", "-").replace("T", " "))}</td>'
+        f'<td class="a-action">{html.escape(e.get("action", "-"))}</td>'
+        f'<td class="a-root">{html.escape(e.get("root", "-"))}</td>'
+        f'<td class="a-path">{html.escape(e.get("path", "-"))}</td></tr>'
         for e in load_audit()
     )
-    table = (f"<table><tr><th>time</th><th>action</th><th>root</th><th>path</th></tr>{rows}</table>"
+    table = ('<table id="audit-table"><tr><th>time</th><th>action</th><th>root</th><th>path</th></tr>'
+             f"{rows}</table>"
              if rows else "<p>no activity logged yet</p>")
     heading = '<h1 class="page-title"><a href="/" style="text-decoration:none">&#x1F4C1;</a> audit log</h1>'
     nav = render_root_nav("/audit")
@@ -1299,6 +1309,13 @@ def render_listing(root_name, rel, op_error=None):
             label = (f'<video class="thumb" src="{src}" preload="metadata" onclick="openVideoPopup(this.src)"></video>'
                      f'<small style="color:#888;display:block;margin-top:4px">{html.escape(name)}</small>')
             rows.append(f'<tr><td>{label}</td><td>video</td>'
+                        f'<td>{human_size(file_size(full))}</td>{mtime_td}{delete_td}</tr>')
+        elif os.path.splitext(name)[1].lower() in AUDIO_EXTS:
+            file_count += 1
+            src = f"/file/{root_name}/{quoted}"
+            label = (f'<small style="color:#888;display:block;margin-bottom:4px">{html.escape(name)}</small>'
+                     f'<audio class="audio-player" src="{src}" controls preload="none"></audio>')
+            rows.append(f'<tr><td>{label}</td><td>audio</td>'
                         f'<td>{human_size(file_size(full))}</td>{mtime_td}{delete_td}</tr>')
         elif name.lower().endswith(".pdf"):
             file_count += 1
