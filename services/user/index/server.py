@@ -17,7 +17,7 @@ PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>index</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html{{background:#111}}
+<style>html{{background:#111;border-top:4px solid #3fb950}}
 body{{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0 auto;max-width:900px;padding:8px}}
 table{{border-collapse:collapse;width:100%}}
 td,th{{padding:8px 10px;border-bottom:1px solid #333;text-align:left;word-break:break-all}}

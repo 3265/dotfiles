@@ -196,6 +196,12 @@ function copyPath(btn){
   btn.textContent='copied!';
   setTimeout(function(){btn.textContent=orig;closeAllRowMenus();},800);
 }
+// A file can be opened from its folder listing or from search results;
+// "back" should return to whichever it was, not always the parent folder.
+function goBack(e){
+  if(document.referrer.indexOf(location.origin+'/')===0&&history.length>1){e.preventDefault();history.back();return false;}
+  return true;
+}
 function toggleRowMenu(btn,e){
   e.stopPropagation();
   var menu=btn.nextElementSibling;
@@ -471,7 +477,7 @@ PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>{title}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%81%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html{{background:#111}}
+<style>html{{background:#111;border-top:4px solid #3fb950}}
 body{{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0 auto;max-width:900px;padding:8px;overflow-wrap:anywhere}}
 table{{border-collapse:collapse;width:100%}}
 td,th{{padding:8px 10px;border-bottom:1px solid #333;text-align:left;word-break:break-all}}
@@ -1520,7 +1526,7 @@ def render_search(root_name, rel, q):
         result_rows.append(f"<tr><td>{link}</td><td>{detail}</td></tr>")
 
     heading = f'<h1 class="page-title"><a href="/" style="text-decoration:none">&#x1F4C1;</a> search: {html.escape(q)}</h1>'
-    back_href = f"/browse/{root_name}/{urllib.parse.quote(rel)}" if rel else "/"
+    back_href = f"/browse/{root_name}/{urllib.parse.quote(rel)}"
     menu = f'<div class="menu-bar"><a class="copy" href="{back_href}">&larr; back</a></div>'
     summary = f'<p class="file-stats">{len(result_rows)} matches under {root_name}/{rel}</p>'
     note = ""
@@ -1642,7 +1648,7 @@ def render_view(root_name, rel):
     stats = (f'<p class="file-stats">{fmt_count(count_lines(target))} lines, '
              f'{fmt_count(count_chars(target))} chars, {human_size(file_size(target))}</p>')
     menu = (f'<div class="menu-bar">'
-            f'<a class="copy" href="/browse/{root_name}/{urllib.parse.quote(parent)}">&larr; back</a>'
+            f'<a class="copy" href="/browse/{root_name}/{urllib.parse.quote(parent)}" onclick="return goBack(event)">&larr; back</a>'
             f'<span class="menu-right">'
             f'<button class="copy" onclick="copyRaw(\'/raw/{root_name}/{quoted}?include=\',this)">\U0001F4CB copy</button>'
             f'<a class="copy" href="/export/{root_name}/{quoted}">&#x1F4E4; export</a>'
