@@ -1,0 +1,10 @@
+[Unit]
+Description=LAN file/text drop between my own devices (~/Drop)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/dotfiles/services/user/drop/server.py
+Restart=always
+
+[Install]
+WantedBy=default.target

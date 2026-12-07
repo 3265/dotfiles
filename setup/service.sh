@@ -18,14 +18,17 @@ ln -s -f ~/dotfiles/services/user/fusuma.service ~/.config/systemd/user/fusuma.s
 ln -s -f ~/dotfiles/services/user/index.service ~/.config/systemd/user/index.service
 ln -s -f ~/dotfiles/services/user/dashboard.service ~/.config/systemd/user/dashboard.service
 ln -s -f ~/dotfiles/services/user/explorer.service ~/.config/systemd/user/explorer.service
+ln -s -f ~/dotfiles/services/user/drop.service ~/.config/systemd/user/drop.service
 
 systemctl --user daemon-reload
 systemctl --user enable --now fusuma.service
 systemctl --user enable --now index.service
 systemctl --user enable --now dashboard.service
 systemctl --user enable --now explorer.service
+systemctl --user enable --now drop.service
 
-# index, dashboard, and explorer serve on these ports
+# index, dashboard, explorer, and drop serve on these ports
 sudo ufw allow 6001
 sudo ufw allow 6002
 sudo ufw allow 6003
+sudo ufw allow 6004

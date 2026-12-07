@@ -9,12 +9,14 @@ PORT = 6001
 SERVICES = [
     ("dashboard", 6002, "listening services, system stats, disk usage"),
     ("explorer", 6003, "browse/view/copy markdown docs"),
+    ("drop", 6004, "send files/text between my devices"),
 ]
 
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>&#x1F3E0; index</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>body{{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0;padding:8px}}
+<style>html{{background:#111}}
+body{{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0 auto;max-width:900px;padding:8px}}
 table{{border-collapse:collapse;width:100%}}
 td,th{{padding:8px 10px;border-bottom:1px solid #333;text-align:left;word-break:break-all}}
 a{{color:#6cf}}</style></head>

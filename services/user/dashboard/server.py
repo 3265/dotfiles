@@ -18,7 +18,7 @@ ZELLIJ = "/home/mike/.cargo/bin/zellij"
 # Ports/process names the "services" page's delete button refuses to touch,
 # even if the request claims a matching pid - ssh (remote access), this
 # dashboard's own trio of services, and dropbox (breaks sync if killed).
-PROTECTED_PORTS = {22, 6001, 6002, 6003}
+PROTECTED_PORTS = {22, 6001, 6002, 6003, 6004}
 PROTECTED_PROCS = {"dropbox"}
 
 
@@ -292,7 +292,8 @@ PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>{title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {extra_head}
-<style>body{{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0;padding:8px}}
+<style>html{{background:#111}}
+body{{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0 auto;max-width:900px;padding:8px}}
 table{{border-collapse:collapse;width:100%}}
 td,th{{padding:8px 10px;border-bottom:1px solid #333;text-align:left;word-break:break-all}}
 th{{white-space:nowrap}}
