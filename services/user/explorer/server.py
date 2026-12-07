@@ -469,6 +469,7 @@ function loadExportDir(root,rel){
 
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>{title}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%81%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html{{background:#111}}
 body{{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0 auto;max-width:900px;padding:8px;overflow-wrap:anywhere}}
@@ -1198,7 +1199,7 @@ def render_audit():
              if rows else "<p>no activity logged yet</p>")
     heading = '<h1 class="page-title"><a href="/" style="text-decoration:none">&#x1F4C1;</a> audit log</h1>'
     nav = render_root_nav("/audit")
-    return render_page("&#x1F4C1; explorer: audit", "", f"{heading}{nav}{table}")
+    return render_page("explorer: audit", "", f"{heading}{nav}{table}")
 
 
 def render_roots():
@@ -1236,7 +1237,7 @@ def render_roots():
 """
     heading = '<h1 class="page-title"><a href="/" style="text-decoration:none">&#x1F4C1;</a> explorer</h1>'
     nav = render_root_nav("/")
-    return render_page("&#x1F4C1; explorer", "", f"{heading}{nav}{form}{table}")
+    return render_page("explorer", "", f"{heading}{nav}{form}{table}")
 
 
 def render_listing(root_name, rel, op_error=None):
@@ -1426,7 +1427,7 @@ def render_listing(root_name, rel, op_error=None):
                      f'history.replaceState(null,"",location.pathname);</script>' if op_error else "")
     body = (f'{heading}{menu}{summary}<table id="listing-table"><thead><tr>{ths}</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table>{note}{upload_modal}{rename_modal}{newfile_modal}{newfolder_modal}{error_script}')
-    return render_page(f"&#x1F4C1; explorer: {root_name}/{rel}", "", body)
+    return render_page(f"explorer: {root_name}/{rel}", "", body)
 
 
 # Hard caps so a search starting at a huge subtree (e.g. the davinci root's
@@ -1532,7 +1533,7 @@ def render_search(root_name, rel, q):
     else:
         table = '<p style="color:#888">no matches</p>'
     body = f'{heading}{menu}{summary}{table}{note}'
-    return render_page(f"&#x1F4C1; explorer: search {html.escape(q)}", "", body)
+    return render_page(f"explorer: search {html.escape(q)}", "", body)
 
 
 def render_view(root_name, rel):
@@ -1558,7 +1559,7 @@ def render_view(root_name, rel):
             with open(target, encoding="utf-8", errors="replace", newline="") as f:
                 all_rows = list(csv.reader(f))
         except OSError as e:
-            return render_page(f"&#x1F4C1; explorer: {os.path.basename(target)}", "", f"<pre>{html.escape(str(e))}</pre>")
+            return render_page(f"explorer: {os.path.basename(target)}", "", f"<pre>{html.escape(str(e))}</pre>")
         truncated = len(all_rows) > CSV_MAX_ROWS
         rows = all_rows[:CSV_MAX_ROWS]
         header, body_rows = (rows[0], rows[1:]) if rows else ([], [])
@@ -1597,7 +1598,7 @@ def render_view(root_name, rel):
             with open(target, encoding="utf-8", errors="replace") as f:
                 raw = f.read()
         except OSError as e:
-            return render_page(f"&#x1F4C1; explorer: {os.path.basename(target)}", "", f"<pre>{html.escape(str(e))}</pre>")
+            return render_page(f"explorer: {os.path.basename(target)}", "", f"<pre>{html.escape(str(e))}</pre>")
         lang = LANG_BY_EXT.get(ext, "")
         fence = "````"
         # numberLines gives each line an id (cb1-N) that a .py TOC's links
@@ -1656,7 +1657,7 @@ def render_view(root_name, rel):
     else:
         content = menu + toc_html + content
     extra_head = MATH_MERMAID_HEAD if ext == ".md" else ""
-    return render_page(f"&#x1F4C1; explorer: {os.path.basename(target)}", "", f'<div class="doc">{content}</div>', extra_head=extra_head)
+    return render_page(f"explorer: {os.path.basename(target)}", "", f'<div class="doc">{content}</div>', extra_head=extra_head)
 
 
 def render_raw(root_name, rel, include=None):
@@ -1755,7 +1756,7 @@ def render_export_dir(root_name, rel, target):
 </p>
 <script>loadExportDir('{root_name}','{quoted}');</script>
 """
-    return render_page(f"&#x1F4C1; explorer: export {name}/", "", body)
+    return render_page(f"explorer: export {name}/", "", body)
 
 
 def render_export_file(root_name, rel, target):
@@ -1799,7 +1800,7 @@ def render_export_file(root_name, rel, target):
 <button class="copy" onclick="exportDownload('/raw/{root_name}/{quoted}','export-form','{html.escape(name)}')">⬇ download md</button>
 </p>
 """
-    return render_page(f"&#x1F4C1; explorer: export {name}", "", body)
+    return render_page(f"explorer: export {name}", "", body)
 
 
 class Handler(BaseHTTPRequestHandler):

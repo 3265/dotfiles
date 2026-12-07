@@ -1,0 +1,10 @@
+[Unit]
+Description=LAN share: send files/text between my own devices (~/Share)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/dotfiles/services/user/share/server.py
+Restart=always
+
+[Install]
+WantedBy=default.target

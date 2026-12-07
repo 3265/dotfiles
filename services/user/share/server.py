@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""LAN file/text drop: send from any device, pick up from any other.
+"""LAN share: send files/text from any device, pick up from any other.
 
-Everything lands in ~/Drop on this PC - nothing leaves the network.
+Everything lands in ~/Share on this PC - nothing leaves the network.
 No auth (same as the other services here): reachable by anything on the
 LAN/tailnet, so don't port-forward it.
 """
@@ -15,7 +15,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 6004
-DROP_DIR = os.path.expanduser("~/Drop")
+SHARE_DIR = os.path.expanduser("~/Share")
 MAX_UPLOAD_BYTES = 4 * 1024 ** 3  # 4GB
 MAX_TEXT_BYTES = 1024 ** 2
 CHUNK = 1024 * 1024
@@ -23,7 +23,7 @@ TEXT_PREFIX = "text-"
 
 
 def safe_name(name):
-    """Reduce a client-supplied name to a plain file name inside DROP_DIR."""
+    """Reduce a client-supplied name to a plain file name inside SHARE_DIR."""
     name = os.path.basename(name.replace("\\", "/")).strip()
     name = re.sub(r"[\x00-\x1f]", "", name)
     if not name or name in (".", "..") or name.startswith("."):
@@ -32,12 +32,12 @@ def safe_name(name):
 
 
 def unique_path(name):
-    """~/Drop/name, or name (2).ext etc. if taken - never overwrite a drop."""
+    """~/Share/name, or name (2).ext etc. if taken - never overwrite an existing file."""
     base, ext = os.path.splitext(name)
-    path = os.path.join(DROP_DIR, name)
+    path = os.path.join(SHARE_DIR, name)
     n = 2
     while os.path.exists(path):
-        path = os.path.join(DROP_DIR, f"{base} ({n}){ext}")
+        path = os.path.join(SHARE_DIR, f"{base} ({n}){ext}")
         n += 1
     return path
 
@@ -49,14 +49,14 @@ def human_size(n):
         n /= 1024
 
 
-def list_drops():
+def list_items():
     try:
-        names = [n for n in os.listdir(DROP_DIR) if not n.startswith(".")]
+        names = [n for n in os.listdir(SHARE_DIR) if not n.startswith(".")]
     except OSError:
         return []
     items = []
     for n in names:
-        p = os.path.join(DROP_DIR, n)
+        p = os.path.join(SHARE_DIR, n)
         if not os.path.isfile(p):
             continue
         st = os.stat(p)
@@ -67,14 +67,14 @@ def list_drops():
 
 def read_text_preview(name):
     try:
-        with open(os.path.join(DROP_DIR, name), encoding="utf-8") as f:
+        with open(os.path.join(SHARE_DIR, name), encoding="utf-8") as f:
             return f.read(MAX_TEXT_BYTES)
     except (OSError, UnicodeDecodeError):
         return None
 
 
 def render_items():
-    items = list_drops()
+    items = list_items()
     if not items:
         return '<p class="empty">nothing here yet</p>'
     out = []
@@ -100,7 +100,8 @@ def render_items():
 
 
 PAGE = """<!doctype html>
-<html><head><meta charset="utf-8"><title>&#x1F4E5; drop</title>
+<html><head><meta charset="utf-8"><title>share</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%94%84%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body{font-family:monospace;background:#111;color:#eee;font-size:16px;margin:0 auto;padding:12px;max-width:900px;overflow-wrap:anywhere}
@@ -124,7 +125,7 @@ progress{width:100%}
 pre{white-space:pre-wrap;background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:8px;margin:6px 0;max-height:200px;overflow:auto}
 .empty{color:#888}
 </style></head><body>
-<h1>&#x1F4E5; drop</h1>
+<h1>&#x1F504; share</h1>
 <div class="card" id="dropzone">
   <div>files: pick or drag here</div>
   <div class="row"><input type="file" id="files" multiple>
@@ -221,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_body(404, "not found", "text/plain")
 
     def serve_file(self, name):
-        p = os.path.join(DROP_DIR, name) if name else None
+        p = os.path.join(SHARE_DIR, name) if name else None
         if not p or not os.path.isfile(p):
             self.send_body(404, "not found", "text/plain")
             return
@@ -238,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
-        os.makedirs(DROP_DIR, exist_ok=True)
+        os.makedirs(SHARE_DIR, exist_ok=True)
         length = int(self.headers.get("Content-Length") or 0)
         if path == "/upload":
             self.handle_upload(length)
@@ -253,7 +254,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_body(200, "ok", "text/plain")
         elif path == "/delete":
             name = self.query_name()
-            p = os.path.join(DROP_DIR, name) if name else None
+            p = os.path.join(SHARE_DIR, name) if name else None
             if p and os.path.isfile(p):
                 os.remove(p)
             self.redirect_home()
@@ -269,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
         if length > MAX_UPLOAD_BYTES:
             self.send_body(413, "file too large (max 4GB)", "text/plain")
             return
-        tmp = os.path.join(DROP_DIR, f".{name}.uploading")
+        tmp = os.path.join(SHARE_DIR, f".{name}.uploading")
         try:
             remaining = length
             with open(tmp, "wb") as f:
@@ -294,5 +295,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    os.makedirs(DROP_DIR, exist_ok=True)
+    os.makedirs(SHARE_DIR, exist_ok=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

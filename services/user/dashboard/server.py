@@ -290,6 +290,7 @@ TABS = [("/", "ttyd"), ("/services", "services"), ("/stats", "stats"), ("/disk",
 
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>{title}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {extra_head}
 <style>html{{background:#111}}
@@ -434,7 +435,7 @@ def render_ttyd(ip):
     body = f"""<table id="dash-table"><thead><tr>{sortable_ths(["name", "ttyd", "status", "created", ""])}</tr></thead>
 <tbody>{''.join(rows)}</tbody>
 </table>{add_modal}"""
-    return PAGE.format(title="&#x1F4CA; dashboard: ttyd", heading="dashboard", extra_head="", nav=render_nav("/"),
+    return PAGE.format(title="dashboard: ttyd", heading="dashboard", extra_head="", nav=render_nav("/"),
                         page_actions=page_actions, body=body)
 
 
@@ -459,7 +460,7 @@ def render_services(services, ip):
     body = f"""<table id="dash-table"><thead><tr>{sortable_ths(["port", "addr", "process", "cwd", ""])}</tr></thead>
 <tbody>{''.join(rows)}</tbody>
 </table>"""
-    return PAGE.format(title="&#x1F4CA; dashboard: services", heading="dashboard", extra_head="", nav=render_nav("/services"),
+    return PAGE.format(title="dashboard: services", heading="dashboard", extra_head="", nav=render_nav("/services"),
                         page_actions="", body=body)
 
 
@@ -488,7 +489,7 @@ def render_stats():
         rows += "<p>GPU: not available</p>"
 
     extra_head = '<meta http-equiv="refresh" content="3">'
-    return PAGE.format(title="&#x1F4CA; dashboard: stats", heading="dashboard", extra_head=extra_head, nav=render_nav("/stats"),
+    return PAGE.format(title="dashboard: stats", heading="dashboard", extra_head=extra_head, nav=render_nav("/stats"),
                         page_actions="", body=rows)
 
 
@@ -498,7 +499,7 @@ def render_disk():
     body = f"""<table id="dash-table"><thead><tr>{sortable_ths(["mount", "used / size", "avail", "use%"])}</tr></thead>
 <tbody>{''.join(rows)}</tbody>
 </table>"""
-    return PAGE.format(title="&#x1F4CA; dashboard: disk", heading="dashboard", extra_head="", nav=render_nav("/disk"),
+    return PAGE.format(title="dashboard: disk", heading="dashboard", extra_head="", nav=render_nav("/disk"),
                         page_actions="", body=body)
 
 
