@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the OpenRGB "main" profile at login (one-shot, no tray app)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak run org.openrgb.OpenRGB --profile main
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target
