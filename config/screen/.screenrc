@@ -62,6 +62,10 @@ bind p paste
 bind c screen 1
 bind ^c screen 1
 bind 0 select 10
+
+# 画面分割(split)は使わない(Shift+A のタイトル変更で、隣の S を押して分割してしまうため)。分割は tmux でやる
+bind S
+bind |
 screen 1
 
 # Window名を自動化
